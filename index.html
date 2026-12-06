@@ -90,7 +90,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px
 .empty h2{font:700 26px/1.2 var(--f);margin:0 0 8px;color:var(--olive)}
 .empty p{color:var(--mut);margin:0 0 18px}
 .empty .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.demo{position:absolute;inset-inline-start:14px;top:14px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--ochre);color:var(--ochre);border-radius:12px;padding-block:4px;padding-inline:14px 4px;font-size:14px}
+.ftog{position:absolute;inset-inline-start:14px;top:14px;border-radius:22px;font-size:14px;color:var(--plum);border-color:var(--plum);box-shadow:0 2px 8px rgba(0,0,0,.08)}.ftog[aria-pressed=true]{background:var(--plum);color:var(--bg)}
+.demo{position:absolute;inset-inline-start:14px;top:66px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--ochre);color:var(--ochre);border-radius:12px;padding-block:4px;padding-inline:14px 4px;font-size:14px}
 .demo button{min-height:36px}
 .hbar{position:absolute;inset-inline-start:14px;bottom:14px;display:flex;gap:6px}
 .undo{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--olive);box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -138,6 +139,7 @@ form textarea{min-height:120px;resize:vertical}
     <svg id="tree" aria-label="Family tree"><g id="vp"></g></svg>
     <div class="zoom"><button id="zin" data-ta="zin" aria-label="تكبير">+</button><button id="zout" data-ta="zout" aria-label="تصغير">−</button><button id="zfit" data-ta="zfit" aria-label="عرض الشجرة كاملة" style="font-size:15px">⤢</button><button id="zreset" data-ta="zreset" aria-label="إعادة المواضع" style="font-size:18px" hidden>↺</button></div>
     <div class="empty" id="empty" hidden><div><h2 data-t="emptyH">ابدأ شجرة عائلتك</h2><p data-t="emptyP">ابدأ بأقدم جدّ تعرفه. كل شخص تضيفه يتفرّع من أبيه، والأبناء يتفرّعون فوقه.</p><div class="row"><button class="pri" id="startBtn" data-t="start">أضف الجد الأول</button><button id="demoBtn" data-t="demo">معاينة عائلة تجريبية</button></div></div></div>
+    <button class="ftog" id="ftog" aria-pressed="false">إظهار النساء</button>
     <div class="hbar"><button class="undo" id="undo" hidden><span aria-hidden="true">↶</span><span data-t="undo">تراجع</span></button><button class="undo" id="redo" hidden><span aria-hidden="true">↷</span><span data-t="redo">إعادة</span></button></div>
     <div class="demo" id="demoBar" hidden><span data-t="demoBar">عائلة تجريبية، غير محفوظة</span><button id="leaveDemo" data-t="leave">العودة إلى شجرتي</button></div>
   </div>
@@ -149,7 +151,7 @@ import {firebaseConfig,OWNER_EMAIL} from './config.js';
 import {initializeApp,getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch} from './firebase.js';
 {
 const T={
-en:{user:'Username',pass:'Password',wrongPw:'Wrong username or password.',signIn:'Sign in',notOwner:'This account is not the owner’s, so the tree stays view-only.',signInFailN:'Sign-in did not work.',signInH:'Family members only',signInP:'Sign in with the account the family admin added for you.',google:'Continue with Google',orEmail:'or get a sign-in link by email',sendLink:'Send link',linkSent:'Check your inbox: a sign-in link was sent to {0}. Open it on this same device.',confirmEmail:'Enter the email you asked the link for',cont:'Continue',notMember:'{0} is not on the family list yet. Ask the family admin to add this email, then reload.',signOut:'Sign out',signInFail:'Sign-in did not work ({0}).',notConfigured:'Firebase is not set up yet: fill in config.js.',loadingT:'Loading…',access:'Family access',accessP:'Only these emails can open the tree. Viewers look, editors add and change people, admins also manage this list.',roleViewer:'Viewer',roleEditor:'Editor',roleAdmin:'Admin',owner:'Owner',memberEmail:'Email',memberName:'Name (optional)',back:'Back',importB:'Import backup',importP:'Paste the JSON from “Copy backup” on the old page, or choose a .json file. People with the same id are overwritten; nobody is deleted.',importGo:'Import',imported:'Imported {0} people.',badJson:'That is not a valid backup.',title:'Family Tree',sub:'Every person, their father and their children',langBtn:'العربية',find:'Find a person…',nPeople:'{0} people',nGen:'{0} generations',nOut:'{0} married in',noHit:'Nobody by that name yet',
+en:{showF:'Show women',hideF:'Hide women',user:'Username',pass:'Password',wrongPw:'Wrong username or password.',signIn:'Sign in',notOwner:'This account is not the owner’s, so the tree stays view-only.',signInFailN:'Sign-in did not work.',signInH:'Family members only',signInP:'Sign in with the account the family admin added for you.',google:'Continue with Google',orEmail:'or get a sign-in link by email',sendLink:'Send link',linkSent:'Check your inbox: a sign-in link was sent to {0}. Open it on this same device.',confirmEmail:'Enter the email you asked the link for',cont:'Continue',notMember:'{0} is not on the family list yet. Ask the family admin to add this email, then reload.',signOut:'Sign out',signInFail:'Sign-in did not work ({0}).',notConfigured:'Firebase is not set up yet: fill in config.js.',loadingT:'Loading…',access:'Family access',accessP:'Only these emails can open the tree. Viewers look, editors add and change people, admins also manage this list.',roleViewer:'Viewer',roleEditor:'Editor',roleAdmin:'Admin',owner:'Owner',memberEmail:'Email',memberName:'Name (optional)',back:'Back',importB:'Import backup',importP:'Paste the JSON from “Copy backup” on the old page, or choose a .json file. People with the same id are overwritten; nobody is deleted.',importGo:'Import',imported:'Imported {0} people.',badJson:'That is not a valid backup.',title:'Family Tree',sub:'Every person, their father and their children',langBtn:'العربية',find:'Find a person…',nPeople:'{0} people',nGen:'{0} generations',nOut:'{0} married in',noHit:'Nobody by that name yet',
 local:'Not connected to saved storage: changes here last only until you close this tab.',slow:'The saved tree can’t be reached yet. It will appear once the connection returns.',unavail:'The saved tree is unavailable right now.',viewOnly:'Only the owner can make changes.',quota:'The tree has reached its storage limit, so that change was not saved.',saveFail:'That change could not be saved. Check your connection and try again.',
 emptyH:'Start your family tree',emptyP:'Begin with the oldest forefather you know. Every person you add hangs from his father, and children branch out above him.',start:'Add the first ancestor',demo:'Preview a sample family',demoBar:'Sample family, not saved',leave:'Back to my tree',zin:'Zoom in',zout:'Zoom out',zfit:'Fit whole tree',zreset:'Reset positions',undo:'Undo',redo:'Redo',
 explore:'Explore',help:'Tap anyone in the tree to open their page: full lineage, dates, places, marriages and the story of their life. Drag to move around, pinch or scroll to zoom, and use the small circle above a person to fold or unfold their branch. Drag a person to move their whole branch; the ↺ button puts everything back.',helpEdit:'Select a person and use the orange + on top to add a child, or the + below the eldest to add his father.',welcome:'Welcome',welcomeP:'This tree is empty. Add the oldest ancestor you know, then build up through his children.',
@@ -158,7 +160,7 @@ wife:'Wife',wives:'Wives',husband:'Husband',husbands:'Husbands',parents:'Parents
 addChild:'Add child',edit:'Edit',addFather:'Add his father',del:'Delete',del2:'Yes, delete',keep:'Keep',fit:'Show whole tree',unfold:'Unfold all',copy:'Copy backup (JSON)',copied:'Copied',blocked:'Copy was blocked by the browser',
 newChild:'New child of {0}',fatherOf:'Father of {0}',first:'First ancestor',editX:'Edit {0}',fName:'Name',fNamePh:'e.g. Ahmad or أحمد',sex:'Sex',male:'Male',female:'Female',bornPh:'1952 or 3 May 1952',diedPh:'leave empty if living',order:'Birth order',orderPh:'1 = eldest',pickPh:'Pick from the tree or type a name',spouses:'Spouses',spPh:'Pick a relative or type a name from outside',add:'Add',spHint:'A relative is linked on both pages. A name from outside gets its own page but stays out of the tree.',notesL:'Story, notes and memories',save:'Save',cancel:'Cancel',fatherNameL:'Father’s name',familyL:'Family name',remove:'Remove',
 spanB:'b. {0}',spanD:'d. {0}',genN:'Generation {0}',sibs:'Siblings',ibnAmm:'Ibn ʿamm · paternal first cousin, grandfather {0}',bintAmm:'Bint ʿamm · paternal first cousin, grandfather {0}',cousinN:'{1} cousins, meeting at {0}',related:'Related through {0}',ords:['','','Second','Third','Fourth','Fifth','Sixth']},
-ar:{user:'اسم المستخدم',pass:'كلمة المرور',wrongPw:'اسم المستخدم أو كلمة المرور غير صحيحة.',signIn:'دخول',notOwner:'هذا الحساب ليس حساب المالك، لذلك تبقى الشجرة للعرض فقط.',signInFailN:'تعذّر تسجيل الدخول.',signInH:'لأفراد العائلة فقط',signInP:'سجّل الدخول بالحساب الذي أضافه لك مشرف العائلة.',google:'المتابعة بحساب Google',orEmail:'أو احصل على رابط دخول عبر البريد',sendLink:'أرسل الرابط',linkSent:'تفقّد بريدك: أُرسل رابط الدخول إلى {0}. افتحه على هذا الجهاز نفسه.',confirmEmail:'أدخل البريد الذي طلبت عليه الرابط',cont:'متابعة',notMember:'البريد {0} غير مضاف إلى قائمة العائلة بعد. اطلب من مشرف العائلة إضافته ثم أعد تحميل الصفحة.',signOut:'خروج',signInFail:'تعذّر تسجيل الدخول ({0}).',notConfigured:'لم يتم إعداد Firebase بعد: املأ ملف config.js.',loadingT:'جارٍ التحميل…',access:'صلاحيات العائلة',accessP:'هذه العناوين فقط تستطيع فتح الشجرة. المشاهد يطّلع، والمحرّر يضيف ويعدّل، والمشرف يدير هذه القائمة أيضاً.',roleViewer:'مشاهد',roleEditor:'محرّر',roleAdmin:'مشرف',owner:'المالك',memberEmail:'البريد الإلكتروني',memberName:'الاسم (اختياري)',back:'رجوع',importB:'استيراد نسخة احتياطية',importP:'الصق نص JSON من زر «نسخة احتياطية» في الصفحة القديمة، أو اختر ملف ‎.json. الأشخاص بنفس المعرّف يُستبدلون، ولا يُحذف أحد.',importGo:'استيراد',imported:'تم استيراد {0} شخصاً.',badJson:'هذه ليست نسخة احتياطية صالحة.',title:'شجرة العائلة',sub:'كل فرد، وأبوه، وأبناؤه',langBtn:'English',find:'ابحث عن شخص…',nPeople:'{0} فرداً',nGen:'{0} أجيال',nOut:'{0} من خارج العائلة',noHit:'لا يوجد أحد بهذا الاسم بعد',
+ar:{showF:'إظهار النساء',hideF:'إخفاء النساء',user:'اسم المستخدم',pass:'كلمة المرور',wrongPw:'اسم المستخدم أو كلمة المرور غير صحيحة.',signIn:'دخول',notOwner:'هذا الحساب ليس حساب المالك، لذلك تبقى الشجرة للعرض فقط.',signInFailN:'تعذّر تسجيل الدخول.',signInH:'لأفراد العائلة فقط',signInP:'سجّل الدخول بالحساب الذي أضافه لك مشرف العائلة.',google:'المتابعة بحساب Google',orEmail:'أو احصل على رابط دخول عبر البريد',sendLink:'أرسل الرابط',linkSent:'تفقّد بريدك: أُرسل رابط الدخول إلى {0}. افتحه على هذا الجهاز نفسه.',confirmEmail:'أدخل البريد الذي طلبت عليه الرابط',cont:'متابعة',notMember:'البريد {0} غير مضاف إلى قائمة العائلة بعد. اطلب من مشرف العائلة إضافته ثم أعد تحميل الصفحة.',signOut:'خروج',signInFail:'تعذّر تسجيل الدخول ({0}).',notConfigured:'لم يتم إعداد Firebase بعد: املأ ملف config.js.',loadingT:'جارٍ التحميل…',access:'صلاحيات العائلة',accessP:'هذه العناوين فقط تستطيع فتح الشجرة. المشاهد يطّلع، والمحرّر يضيف ويعدّل، والمشرف يدير هذه القائمة أيضاً.',roleViewer:'مشاهد',roleEditor:'محرّر',roleAdmin:'مشرف',owner:'المالك',memberEmail:'البريد الإلكتروني',memberName:'الاسم (اختياري)',back:'رجوع',importB:'استيراد نسخة احتياطية',importP:'الصق نص JSON من زر «نسخة احتياطية» في الصفحة القديمة، أو اختر ملف ‎.json. الأشخاص بنفس المعرّف يُستبدلون، ولا يُحذف أحد.',importGo:'استيراد',imported:'تم استيراد {0} شخصاً.',badJson:'هذه ليست نسخة احتياطية صالحة.',title:'شجرة العائلة',sub:'كل فرد، وأبوه، وأبناؤه',langBtn:'English',find:'ابحث عن شخص…',nPeople:'{0} فرداً',nGen:'{0} أجيال',nOut:'{0} من خارج العائلة',noHit:'لا يوجد أحد بهذا الاسم بعد',
 local:'غير متصل بالتخزين: التغييرات هنا تبقى حتى تغلق هذه الصفحة فقط.',slow:'تعذّر الوصول إلى الشجرة المحفوظة حالياً، وستظهر عند عودة الاتصال.',unavail:'الشجرة المحفوظة غير متاحة الآن.',viewOnly:'التعديل متاح للمالك فقط.',quota:'وصلت الشجرة إلى حد التخزين، فلم يُحفظ هذا التغيير.',saveFail:'تعذّر حفظ التغيير. تحقّق من الاتصال وحاول مجدداً.',
 emptyH:'ابدأ شجرة عائلتك',emptyP:'ابدأ بأقدم جدّ تعرفه. كل شخص تضيفه يتفرّع من أبيه، والأبناء يتفرّعون فوقه.',start:'أضف الجد الأول',demo:'معاينة عائلة تجريبية',demoBar:'عائلة تجريبية، غير محفوظة',leave:'العودة إلى شجرتي',zin:'تكبير',zout:'تصغير',zfit:'عرض الشجرة كاملة',zreset:'إعادة المواضع',undo:'تراجع',redo:'إعادة',
 explore:'استكشف',help:'اضغط على أي شخص في الشجرة لفتح صفحته: نسبه الكامل، وتواريخه، وأماكنه، وزواجه، وسيرة حياته. اسحب للتنقّل، واستخدم إصبعين أو عجلة الفأرة للتكبير، والدائرة الصغيرة فوق الشخص لطيّ فرعه أو فتحه. اسحب أي شخص لتحريك فرعه كاملاً، وزر ↺ يعيد كل شيء إلى مكانه.',helpEdit:'اختر شخصاً واضغط + البرتقالية في أعلاه لإضافة مولود، أو + أسفل أقدم جد لإضافة والده.',welcome:'أهلاً بك',welcomeP:'الشجرة فارغة. أضف أقدم جد تعرفه، ثم ابنِ فوقه بأبنائه.',
@@ -184,6 +186,7 @@ const pushOff=()=>{hist.push({docs:new Map(),off:JSON.parse(JSON.stringify(off))
 let off={};const offKey=()=>'ft-off-'+lang;
 const loadOff=()=>{try{off=JSON.parse(localStorage.getItem(offKey())||'{}')||{}}catch(e){off={}}};
 const keepOff=()=>{try{localStorage.setItem(offKey(),JSON.stringify(off))}catch(e){}};
+let showF=false;try{showF=localStorage.getItem('ft-showf')==='1'}catch(e){}
 let collapsed=new Set();
 try{collapsed=new Set(JSON.parse(localStorage.getItem('ft-collapsed')||'[]'))}catch(e){}
 const keepCollapsed=()=>{try{localStorage.setItem('ft-collapsed',JSON.stringify([...collapsed]))}catch(e){}};
@@ -196,6 +199,8 @@ const byOrder=(a,b)=>ord(a.order)-ord(b.order)||yr(a.born)-yr(b.born)||String(a.
 const fam=()=>[...people.values()].filter(p=>!p.outside);
 const father=p=>p&&!p.outside&&p.fatherId?people.get(p.fatherId):null;
 const kidsOf=id=>CH.get(id)||[];
+const treeKids=id=>kidsOf(id).filter(k=>showF||k.gender!=='f');
+function treeDesc(id,g=0){if(g>80)return 0;return treeKids(id).reduce((a,k)=>a+1+treeDesc(k.id,g+1),0)}
 const newId=()=>mode==='live'?doc(collection(fs,'people')).id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const arr=v=>Array.isArray(v)?v.filter(s=>s&&typeof s==='object'):[];
 
@@ -205,6 +210,7 @@ function index(){
   for(const l of CH.values())l.sort(byOrder);
 }
 const roots=()=>fam().filter(p=>!father(p)).sort(byOrder);
+const treeRoots=()=>roots().filter(p=>showF||p.gender!=='f');
 function chain(p){const out=[];let q=p,g=0;while(q&&g++<80){out.push(q);q=father(q)}return out}
 const conn=(name,female)=>isAr(name)?(female?'بنت ':'بن '):(female?'bint ':'bin ');
 function nasab(p){
@@ -244,24 +250,24 @@ const spChip=s=>`<span class="sp" data-sid="${esc(s.id||'')}" data-sname="${esc(
 
 function layout(){
   pos={};const W={};
-  const vis=id=>collapsed.has(id)?[]:kidsOf(id);
+  const vis=id=>collapsed.has(id)?[]:treeKids(id);
   const meas=(id,d)=>{const c=d>80?[]:vis(id);if(!c.length)return W[id]=NW;const s=c.reduce((a,k)=>a+meas(k.id,d+1),0)+HG*(c.length-1);return W[id]=Math.max(NW,s)};
   const place=(id,x0,d)=>{const c=d>80?[]:vis(id),y=-d*(NH+VG);if(!c.length){pos[id]={x:x0+W[id]/2,y};return}
     const tot=c.reduce((a,k)=>a+W[k.id],0)+HG*(c.length-1);let x=x0+(W[id]-tot)/2;
     c.forEach(k=>{place(k.id,x,d+1);x+=W[k.id]+HG});pos[id]={x:(pos[c[0].id].x+pos[c[c.length-1].id].x)/2,y}};
-  let x=0;for(const r of roots()){meas(r.id,0);place(r.id,x,0);x+=W[r.id]+70}
+  let x=0;for(const r of treeRoots()){meas(r.id,0);place(r.id,x,0);x+=W[r.id]+70}
   if(lang==='ar')for(const id in pos)pos[id].x=-pos[id].x;
-  const sh=(id,X,Y,g)=>{const o=off[id],x2=X+(o&&+o.dx||0),y2=Y+(o&&+o.dy||0);pos[id].x+=x2;pos[id].y+=y2;if(g<80&&!collapsed.has(id))kidsOf(id).forEach(k=>pos[k.id]&&sh(k.id,x2,y2,g+1))};
-  roots().forEach(r=>pos[r.id]&&sh(r.id,0,0,0));
+  const sh=(id,X,Y,g)=>{const o=off[id],x2=X+(o&&+o.dx||0),y2=Y+(o&&+o.dy||0);pos[id].x+=x2;pos[id].y+=y2;if(g<80&&!collapsed.has(id))treeKids(id).forEach(k=>pos[k.id]&&sh(k.id,x2,y2,g+1))};
+  treeRoots().forEach(r=>pos[r.id]&&sh(r.id,0,0,0));
 }
 
 function drawTree(){
   index();layout();
   let br='',nd='';
   for(const id in pos){
-    const p=people.get(id),{x,y}=pos[id],k=kidsOf(id),open=!collapsed.has(id);
+    const p=people.get(id),{x,y}=pos[id],k=treeKids(id),open=!collapsed.has(id);
     if(open)for(const c of k){const q=pos[c.id];if(q)br+=`<path class="br" d="M${x} ${y}C${x} ${y-VG*.55},${q.x} ${q.y+NH+VG*.55},${q.x} ${q.y+NH}"/>`}
-    const tg=k.length?`<g class="tg" data-tg="${esc(id)}" transform="translate(${NW/2},0)"><circle r="12"/><text y="4" text-anchor="middle">${open?'−':'+'+desc(id)}</text></g>`:'';
+    const tg=k.length?`<g class="tg" data-tg="${esc(id)}" transform="translate(${NW/2},0)"><circle r="12"/><text y="4" text-anchor="middle">${open?'−':'+'+treeDesc(id)}</text></g>`:'';
     const plus=(kind,x0,y0,tip)=>`<g class="plus" data-plus="${kind}" data-pid="${esc(id)}" transform="translate(${x0},${y0})"><title>${te(tip)}</title><circle class="hit" r="17"/><circle r="11"/><text y="6" text-anchor="middle">+</text></g>`;
     const pl=canWrite&&p.gender!=='f'?plus('child',NW-18,0,'addChild')+(father(p)?'':plus('father',NW/2,NH,'addFather')):'';
     nd+=`<g class="n${p.gender==='f'?' f':''}${id===sel?' on':''}" data-id="${esc(id)}" transform="translate(${x-NW/2},${y})"><rect width="${NW}" height="${NH}" rx="14"/><text class="nm" x="${NW/2}" y="27" text-anchor="middle">${esc(trunc(p.name,19))}</text><text class="yr" x="${NW/2}" y="46" text-anchor="middle">${esc(span(p))}</text>${tg}${pl}</g>`;
@@ -485,6 +491,8 @@ const mid=()=>{const r=svg.getBoundingClientRect();return[r.left+r.width/2,r.top
 $('#zin').onclick=()=>{ease();zoomTo(view.k*1.25,...mid())};
 $('#zout').onclick=()=>{ease();zoomTo(view.k/1.25,...mid())};
 $('#zfit').onclick=()=>fit(true);
+function updFtog(){const b=$('#ftog');b.textContent=t(showF?'hideF':'showF');b.setAttribute('aria-pressed',String(showF))}
+$('#ftog').onclick=()=>{showF=!showF;try{localStorage.setItem('ft-showf',showF?'1':'0')}catch(e){}updFtog();drawTree();fit(true)};
 $('#zreset').onclick=resetPos;
 $('#undo').onclick=undo;$('#redo').onclick=redo;
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.target.closest('input,textarea,select'))return;const k=e.key.toLowerCase(),c=e.code;
@@ -503,6 +511,7 @@ function setLang(l,keepView){
   lang=l;try{localStorage.setItem('ft-lang',l)}catch(e){}
   document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  updFtog();
   document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=t(el.dataset.tp));
   document.querySelectorAll('[data-ta]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.ta));el.title=t(el.dataset.ta)});
   loadOff();
